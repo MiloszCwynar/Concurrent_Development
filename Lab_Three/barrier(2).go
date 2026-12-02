@@ -15,7 +15,6 @@ func doStuff(goNum int, wg *sync.WaitGroup, total int, arrived *int,
 	defer wg.Done()
 	time.Sleep(time.Second)
 	fmt.Println("Part A", goNum)
-	//barrier starts
 	theLock.Lock()
 	*arrived++
 	if *arrived == total {
@@ -24,7 +23,6 @@ func doStuff(goNum int, wg *sync.WaitGroup, total int, arrived *int,
 	theLock.Unlock()
 	sem.Acquire(ctx, 1)
 	sem.Release(1)
-	//barrier end
 	fmt.Println("PartB", goNum)
 	return true
 }
@@ -33,11 +31,10 @@ func main() {
 	totalRoutines := 10
 	var wg sync.WaitGroup
 	wg.Add(totalRoutines)
-	//we will need some of these
 	ctx := context.TODO()
 	var theLock sync.Mutex
 	var arrived = 0
-	sem := semaphore.NewWeighted(int64(totalRoutines))
+	sem := semaphore.NewWeighted(1)
 	sem.Acquire(ctx, 1)
 	for i := range totalRoutines { //create the go Routines here
 		go doStuff(i, &wg, totalRoutines, &arrived, &theLock, sem, ctx)
