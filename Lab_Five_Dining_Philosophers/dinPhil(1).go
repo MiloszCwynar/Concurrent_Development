@@ -1,13 +1,3 @@
-// Dining Philosophers Template Code
-// Author: Joseph Kehoe
-// Created: 21/10/24
-//GPL Licence
-// MISSING:
-// 1. Readme
-// 2. Full licence info.
-// 3. Comments
-// 4. It can Deadlock!
-
 package main
 
 import (

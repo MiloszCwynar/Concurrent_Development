@@ -9,11 +9,6 @@ import (
 	"golang.org/x/sync/semaphore"
 )
 
-// Example_workerPool demonstrates how to use a semaphore to limit the number of
-// goroutines working on parallel tasks.
-//
-// This use of a semaphore mimics a typical “worker pool” pattern, but without
-// the need to explicitly shut down idle workers when the work is done.
 func main() {
 	ctx := context.TODO()
 
@@ -23,9 +18,7 @@ func main() {
 		out        = make([]int, 64)
 	)
 
-	//Compute the output using up to maxWorkers goroutines at a time.
 	for i := range out {
-		//When maxWorkers go routines are in flight, ACquire blocks until one of the workers finshes
 		if err := sem.Acquire(ctx, 1); err != nil {
 			log.Printf("Failed to acquire semaphore: %v", err)
 			break
@@ -35,18 +28,12 @@ func main() {
 			out[i] = collatzSteps(i + 1)
 		}(i)
 	}
-	// Acquire all of the tokens to wait for any remaining workers to finish.
-	//
-	// If you are already waiting for the workers by some other means (such as an
-	// errgroup.Group), you can omit this final Acquire call.
 	if err := sem.Acquire(ctx, int64(maxWorkers)); err != nil {
 		log.Printf("Failed to acuire seamphore: %v", err)
 	}
 	fmt.Println(out)
 }
 
-// collatzSteps computes the number of steps to reach 1 under the Collatz
-// conjecture. (See https://en.wikipedia.org/wiki/Collatz_conjecture.)
 func collatzSteps(n int) (steps int) {
 	if n <= 0 {
 		panic("nonpositive input")
